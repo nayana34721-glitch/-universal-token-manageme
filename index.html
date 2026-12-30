@@ -1,1 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Universal Token Management System</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<style>
+body{
+  font-family:Arial;
+  background:#eef2ff;
+  text-align:center;
+  padding:20px;
+}
+.box{
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  max-width:400px;
+  margin:auto;
+}
+input,button{
+  width:90%;
+  padding:12px;
+  margin:8px;
+  border-radius:8px;
+}
+button{
+  background:#2563eb;
+  color:white;
+  border:none;
+}
+</style>
+</head>
+
+<body>
+<div class="box">
+<h2>Universal Token Management System</h2>
+<h3>Customer Login</h3>
+
+<input type="email" id="email" placeholder="Enter Email">
+<button onclick="sendOTP()">Send OTP</button>
+
+<input id="otp" placeholder="Enter OTP" maxlength="6">
+<button onclick="verifyOTP()">Verify OTP</button>
+
+<p id="message"></p>
+</div>
+
+<script>
+const db = supabase.createClient(
+"https://fktqlvzwesqqmpmulehd.supabase.co",
+"sb_publishable_r8ZSIBAANn_bfAYvOLafzw_U1P9RIaJ"
+);
+
+async function sendOTP(){
+  const email = document.getElementById("email").value;
+  const {error} = await db.auth.signInWithOtp({email});
+
+  document.getElementById("message").innerText =
+    error ? error.message : "OTP sent to your email";
+}
+
+async function verifyOTP(){
+  const email = document.getElementById("email").value;
+  const token = document.getElementById("otp").value;
+
+  const {error} = await db.auth.verifyOtp({
+    email,
+    token,
+    type:"email"
+  });
+
+  document.getElementById("message").innerText =
+    error ? error.message : "Login successful!";
+}
+</script>
+</body>
+</html>
